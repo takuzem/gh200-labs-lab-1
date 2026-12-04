@@ -65,7 +65,7 @@ jobs:
           echo "::endgroup::"
       - uses: actions/upload-artifact@v4
         with:
-          name: result-${{ matrix.os }}-${{ matrix.node }}   # must be unique in v4
+          name: result-${{ matrix.os }}   # must be unique in v4
           path: deps.txt
           retention-days: 5
 
