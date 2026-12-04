@@ -1,0 +1,77 @@
+name: lab1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+concurrency:
+  group: lab1-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.set.outputs.versions }}
+    steps:
+      - id: set
+        run: echo 'versions=["18","20"]' >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ${{ fromJSON(needs.prepare.outputs.versions) }}
+        exclude:
+          - os: windows-latest
+            node: "18"
+        include:
+          - os: ubuntu-latest
+            node: "22"
+            experimental: true
+    continue-on-error: ${{ matrix.experimental == true }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create a fake dependency file
+        run: echo "dep-v1" > deps.txt
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ~/.demo-cache
+          key: ${{ runner.os }}-demo-${{ hashFiles('deps.txt') }}
+      - name: Fill cache on a miss
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: mkdir -p ~/.demo-cache && date > ~/.demo-cache/stamp
+      - name: Env var and summary
+        run: |
+          echo "BUILD_ID=${{ matrix.os }}-${{ matrix.node }}" >> "$GITHUB_ENV"
+          echo "## Cache hit: ${{ steps.cache.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Use the env var (works only in a later step)
+        run: echo "Building $BUILD_ID"
+      - name: Log commands
+        run: |
+          echo "::group::details"
+          echo "::notice::runner is ${{ runner.os }}, actor ${{ github.actor }}"
+          echo "::endgroup::"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.os }}-${{ matrix.node }}   # must be unique in v4
+          path: deps.txt
+          retention-days: 5
+
+  report:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "test job result was ${{ needs.test.result }}"
