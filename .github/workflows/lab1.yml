@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a fake dependency file
-        run: echo "dep-v2" > deps.txt
+        run: echo "dep-v1" > deps.txt
       - uses: actions/cache@v4
         id: cache
         with:
@@ -54,7 +54,7 @@ jobs:
         run: mkdir -p ~/.demo-cache && date > ~/.demo-cache/stamp
       - name: Env var and summary
         run: |
-          echo "BUILD_ID=${{ matrix.os }}-${{ matrix.node }}" >> "$GITHUB_ENV"
+          echo "BUILD_ID=${{ matrix.os }}" >> "$GITHUB_ENV"
           echo "## Cache hit: ${{ steps.cache.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Use the env var (works only in a later step)
         run: echo "Building $BUILD_ID"
