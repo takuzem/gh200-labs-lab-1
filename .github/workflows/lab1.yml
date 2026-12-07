@@ -54,7 +54,7 @@ jobs:
         run: mkdir -p ~/.demo-cache && date > ~/.demo-cache/stamp
       - name: Env var and summary
         run: |
-          echo "BUILD_ID=${{ matrix.os }}" >> "$GITHUB_ENV"
+          echo "BUILD_ID=${{ matrix.os }}-${{ matrix.node }}" >> "$GITHUB_ENV"
           echo "## Cache hit: ${{ steps.cache.outputs.cache-hit }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Use the env var (works only in a later step)
         run: echo "Building $BUILD_ID"
@@ -65,7 +65,7 @@ jobs:
           echo "::endgroup::"
       - uses: actions/upload-artifact@v4
         with:
-          name: result-${{ matrix.os }}   # must be unique in v4
+          name: result-${{ matrix.os }}-${{ matrix.node }}
           path: deps.txt
           retention-days: 5
 
