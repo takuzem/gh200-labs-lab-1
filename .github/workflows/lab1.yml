@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a fake dependency file
-        run: echo "dep-v2" > deps.txt
+        run: echo "dep-v1" > deps.txt
       - uses: actions/cache@v4
         id: cache
         with:
@@ -65,7 +65,7 @@ jobs:
           echo "::endgroup::"
       - uses: actions/upload-artifact@v4
         with:
-          name: result-${{ matrix.os }}-${{ matrix.node }}
+          name: result-${{ matrix.os }}
           path: deps.txt
           retention-days: 5
 
